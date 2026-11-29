@@ -27,6 +27,11 @@ internal fun runDesktopSmokeTest(report: Path) {
         val runtimeCheck = Shell.execute(CommandRequest(listOf(java.toString(), "-version")))
         verify(runtimeCheck.exitCode == 0, "Bundled Java cannot start external tools: ${runtimeCheck.output}")
         verify(jadxJavaEnvironment(emptyMap())["JAVA_HOME"] == javaHome.toString(), "JADX does not inherit bundled Java")
+        val unicodeArgument = "中文路径 & literal %PATH% !"
+        val argumentCheck = Shell.execute(CommandRequest(listOf(java.toString(), "-cp", System.getProperty("java.class.path"),
+            "dev.hookstudio.MainKt", "--argument-probe", unicodeArgument)))
+        verify(argumentCheck.exitCode == 0 && argumentCheck.output == unicodeArgument,
+            "Bundled Java corrupted Unicode arguments or classpath: ${argumentCheck.output}")
         SwingUtilities.invokeAndWait {
             val frame = HookStudioFrame(checkUpdates = false)
             try {

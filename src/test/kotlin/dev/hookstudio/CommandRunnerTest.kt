@@ -123,8 +123,14 @@ class CommandRunnerTest {
         org.junit.Assume.assumeTrue("Windows batch execution", isWindows())
         val directory = Files.createDirectories(root.resolve("JADX 中文 & %PATH% !"))
         val batch = directory.resolve("fixture.bat")
-        Files.writeString(batch, "@echo off\r\n\"%HOOKSTUDIO_TEST_JAVA%\" -Dfile.encoding=UTF-8 -cp \"%HOOKSTUDIO_TEST_CLASSPATH%\" CommandFixture arguments %*\r\nif errorlevel 1 exit /b %errorlevel%\r\nexit /b 7\r\n")
-        val result = Shell.execute(CommandRequest(listOf(batch.toString(), "source 中文 & files", "literal %PATH% ! argument"), environment = mapOf("HOOKSTUDIO_TEST_JAVA" to java, "HOOKSTUDIO_TEST_CLASSPATH" to root.toString())))
+        val script = root.resolve("BatchArguments.ps1")
+        Files.writeString(script, """
+            [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding
+            foreach (${'$'}value in ${'$'}args) { [Console]::WriteLine('[' + ${'$'}value + ']') }
+            exit 7
+        """.trimIndent())
+        Files.writeString(batch, "@echo off\r\npowershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"%HOOKSTUDIO_TEST_SCRIPT%\" %*\r\nexit /b %errorlevel%\r\n")
+        val result = Shell.execute(CommandRequest(listOf(batch.toString(), "source 中文 & files", "literal %PATH% ! argument"), environment = mapOf("HOOKSTUDIO_TEST_SCRIPT" to script.toString())))
         assertEquals(7, result.exitCode, result.output)
         assertContains(result.output, "[source 中文 & files]")
         assertContains(result.output, "[literal %PATH% ! argument]")

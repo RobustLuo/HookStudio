@@ -615,6 +615,11 @@ internal fun currentVersion(): String = AppResources.open("/version.txt")
         ?: "1.0.0"
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "--argument-probe") {
+        System.out.write(args.drop(1).joinToString("\n").toByteArray(Charsets.UTF_8))
+        System.out.flush()
+        return
+    }
     if (args.contentEquals(arrayOf("--version"))) {
         println("HookStudio ${currentVersion()}")
         return

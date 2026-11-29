@@ -44,7 +44,7 @@
 | --- | --- | --- |
 | macOS Apple 芯片 | `HookStudio-版本-macos-arm64.zip` | 解压，将 `HookStudio.app` 拖到“应用程序”后打开 |
 | macOS Intel | `HookStudio-版本-macos-x64.zip` | 同上 |
-| Windows x64 | `HookStudio-版本-windows-x64.zip` | 完整解压后运行 `HookStudio/HookStudio.exe` |
+| Windows 10 1903+ / 11 x64 | `HookStudio-版本-windows-x64.zip` | 完整解压后运行 `HookStudio/HookStudio.exe` |
 | Linux x64 | `HookStudio-版本-linux-x64.tar.gz` | `tar -xzf 文件名` 后运行 `./HookStudio/bin/HookStudio` |
 | Linux ARM64 | `HookStudio-版本-linux-arm64.tar.gz` | 同上 |
 
@@ -64,7 +64,7 @@ CI 实际验证 macOS 15（Apple 芯片 / Intel）、Windows Server 2025 x64 和
 
 ## 从源码构建
 
-需要 **JDK 17**，无需全局安装 Gradle；仓库提供校验 SHA-256 的 Gradle Wrapper。macOS 还需 Xcode Command Line Tools（`xcode-select --install`），用于构建双架构原生标题栏组件。
+需要 **JDK 17**，无需全局安装 Gradle；仓库提供校验 SHA-256 的 Gradle Wrapper。macOS 还需 Xcode Command Line Tools（`xcode-select --install`），用于构建双架构原生标题栏组件。Windows 打包还需 Windows SDK 的 `mt.exe`（Manifest Tool），用于给应用和包内 Java 启动器启用进程级 UTF-8，避免英文系统损坏中文路径；不会修改系统区域设置或电脑上其他 Java。
 
 macOS / Linux：
 

@@ -103,7 +103,8 @@ tasks.register<Exec>("packageDesktop") {
     inputs.file("THIRD_PARTY_NOTICES.md")
     inputs.dir("licenses")
     inputs.property("version", hookStudioVersion)
-    inputs.property("packageFormatVersion", 2)
+    inputs.property("packageFormatVersion", 3)
+    if (desktopOs == "windows") inputs.file("scripts/windows-utf8.ps1")
     outputs.dir(desktopImage)
     doFirst {
         val image = desktopImage.get().asFile
@@ -126,6 +127,12 @@ tasks.register<Exec>("packageDesktop") {
         )
     }
     doLast {
+        if (desktopOs == "windows") {
+            val patch = ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                "-File", file("scripts/windows-utf8.ps1").absolutePath, "-Image", desktopImage.get().asFile.absolutePath)
+                .inheritIO().start()
+            check(patch.waitFor() == 0) { "Failed to enable Windows UTF-8 launchers" }
+        }
         copy {
             from("LICENSE", "THIRD_PARTY_NOTICES.md")
             from("licenses") { into("licenses") }

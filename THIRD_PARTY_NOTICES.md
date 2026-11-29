@@ -11,3 +11,5 @@ HookStudio's own source is MIT licensed; this does not replace dependency licens
 The Gradle Wrapper is a build-time component under Apache License 2.0 and is not installed with the app. GitHub release archives are built with Eclipse Temurin 17; local builds may package another JDK 17 distribution, whose notices remain in its runtime image.
 
 ADB and JADX are discovered external tools and are not redistributed in HookStudio archives. They retain their respective upstream licenses.
+
+Windows release builds add an `activeCodePage=UTF-8` application manifest setting to the bundled `java.exe` using the open-source `scripts/windows-utf8.ps1` build script. No JVM code is changed. This is a modified launcher resource; upstream Authenticode signatures, if present, no longer validate after this resource change. The complete upstream OpenJDK source is available from https://github.com/adoptium/temurin17-binaries and https://github.com/openjdk/jdk17u.

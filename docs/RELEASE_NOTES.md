@@ -5,7 +5,7 @@ Android APK 分析与 LSPosed 开发桌面工作台，MIT 开源。
 ### 下载
 
 - macOS Apple 芯片 / Intel：选择对应的 arm64 / x64 ZIP，将应用拖到“应用程序”。
-- Windows x64：完整解压后运行 HookStudio.exe。
+- Windows 10 1903+ / 11 x64：完整解压后运行 HookStudio.exe。
 - Linux x64 / ARM64：解压 tar.gz 后运行 HookStudio/bin/HookStudio。
 - 所有包附带 Java 17 和 SHA-256；ADB、JADX 需另行安装。JADX 可复用包内 Java。
 - macOS / Windows 包未做商业签名或 Apple 公证，首次运行可能出现系统确认提示。
@@ -17,6 +17,7 @@ Android APK 分析与 LSPosed 开发桌面工作台，MIT 开源。
 - APK / Split APK 读取校验、断线重试与编码分块备用传输。
 - JADX 内存限制、进度输出、工作区指纹检查及失败时保留上次结果。
 - 自定义名称导出全部原始文件为 ZIP，默认桌面，保留目录结构并附 SHA-256 索引；不额外生成整合 TXT。
+- Windows 启动器采用进程级 UTF-8，保留中文路径与参数，不修改系统设置。
 - 支持重定向 Windows 桌面、本地化 Linux 桌面和常见外部工具安装路径。
 - Gradle Wrapper、五种系统 / 架构的原生构建、回归测试、包内 Java / GUI 冒烟测试与自动发布。
 

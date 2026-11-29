@@ -4,7 +4,7 @@
 
 ## 开发
 
-需要 JDK 17。macOS 需安装 Xcode Command Line Tools。
+需要 JDK 17。macOS 需安装 Xcode Command Line Tools；Windows 打包需 Windows SDK 的 Manifest Tool（`mt.exe`），会给包内启动器设置 UTF-8 代码页。
 
 ```sh
 ./gradlew test
