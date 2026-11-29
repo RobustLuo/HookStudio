@@ -130,8 +130,10 @@ tasks.register<Exec>("packageDesktop") {
         if (desktopOs == "windows") {
             val patch = ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
                 "-File", file("scripts/windows-utf8.ps1").absolutePath, "-Image", desktopImage.get().asFile.absolutePath)
-                .inheritIO().start()
-            check(patch.waitFor() == 0) { "Failed to enable Windows UTF-8 launchers" }
+                .redirectErrorStream(true).start()
+            val diagnostics = patch.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            logger.lifecycle(diagnostics)
+            check(patch.waitFor() == 0) { "Failed to enable Windows UTF-8 launchers: $diagnostics" }
         }
         copy {
             from("LICENSE", "THIRD_PARTY_NOTICES.md")
