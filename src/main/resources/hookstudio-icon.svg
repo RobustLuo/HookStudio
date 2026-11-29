@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">HookStudio</title>
+  <desc id="desc">A mint hook between blue code brackets on a rounded graphite tile.</desc>
+  <defs>
+    <linearGradient id="tile" x1="84" y1="36" x2="436" y2="486" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#29374D"/>
+      <stop offset="1" stop-color="#121823"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="134" y1="24" x2="378" y2="488" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#526581"/>
+      <stop offset="1" stop-color="#273246"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#tile)"/>
+  <rect x="25" y="25" width="462" height="462" rx="107" stroke="url(#rim)" stroke-width="2"/>
+  <g stroke-linecap="round" stroke-linejoin="round" stroke-width="30">
+    <path d="M176 184 112 256 176 328" stroke="#99B6FF"/>
+    <path d="m336 184 64 72-64 72" stroke="#99B6FF"/>
+    <path d="M278 158v148a38 38 0 0 1-76 0v-12" stroke="#83CDB1"/>
+  </g>
+</svg>

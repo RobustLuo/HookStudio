@@ -25,13 +25,13 @@ stop_app() {
 start_app() {
   echo ""
   echo "[$(date '+%H:%M:%S')] 正在构建 HookStudio.app..."
+  stop_app
   if ! "$SCRIPT_DIR/package-macos.command"; then
     echo "[$(date '+%H:%M:%S')] 构建失败，修复代码后会自动重试。"
     return 1
   fi
 
-  stop_app
-  open "$SCRIPT_DIR/build/macos/HookStudio.app"
+  open "$SCRIPT_DIR/build/desktop/HookStudio.app"
   APP_PID=""
   echo "[$(date '+%H:%M:%S')] HookStudio 已启动，正在监听代码改动。"
 }

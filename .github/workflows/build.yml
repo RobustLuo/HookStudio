@@ -1,44 +1,93 @@
-name: Build HookStudio
+name: Build and test desktop apps
 
 on:
   push:
+    branches: [main, 'codex/**']
+    tags: ['v*']
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-    name: Build on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
     strategy:
+      fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
-
+        include:
+          - {platform: macOS-arm64, runner: macos-15}
+          - {platform: macOS-x64, runner: macos-15-intel}
+          - {platform: Windows-x64, runner: windows-2025}
+          - {platform: Linux-x64, runner: ubuntu-24.04}
+          - {platform: Linux-arm64, runner: ubuntu-24.04-arm}
+    defaults:
+      run:
+        shell: bash
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v5
         with:
-          gradle-version: '9.7.1'
-
-      - name: Build
-        run: gradle clean build
-
-      - name: Package Windows app
-        if: runner.os == 'Windows'
-        shell: cmd
-        run: package-windows.bat
-
-      - name: Upload build outputs
+          python-version: '3.x'
+      - name: Install Linux display and CJK fonts
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb fonts-noto-cjk
+      - name: Build, unit test and package
+        run: ./gradlew --no-daemon --console=plain clean build archiveDesktop
+      - name: Verify Linux archive and packaged GUI
+        if: runner.os == 'Linux'
+        run: xvfb-run -a -s '-screen 0 1920x1080x24' python scripts/verify-package.py
+      - name: Verify macOS or Windows archive and packaged GUI
+        if: runner.os != 'Linux'
+        run: python scripts/verify-package.py
+      - name: Upload test reports and UI snapshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: HookStudio-${{ runner.os }}
+          name: checks-${{ matrix.platform }}
           path: |
-            build/libs/*.jar
-            build/windows/**
+            build/reports/tests/
+            build/test-results/
+            build/package-check/*.json
+            build/package-check/*.png
+      - name: Upload verified release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.platform }}
+          if-no-files-found: error
+          path: build/releases/*
+
+  release:
+    name: Publish verified release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate tag matches application version
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(tr -d '[:space:]' < VERSION)"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: release-assets
+      - name: Publish release with checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: gh release create "$GITHUB_REF_NAME" release-assets/* --verify-tag --title "HookStudio $GITHUB_REF_NAME" --notes-file docs/RELEASE_NOTES.md

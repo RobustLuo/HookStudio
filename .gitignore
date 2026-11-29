@@ -7,3 +7,21 @@ out/
 .idea/
 HookStudioProjects/
 *.log
+
+# Private device data, analysis exports and local credentials
+*.apk
+*.apks
+*.aab
+*.keystore
+*.jks
+.env
+.env.*
+!.env.example
+local.properties
+*.zip
+*.tar.gz
+*.dmg
+*.msi
+*.deb
+*.rpm
+__pycache__/
