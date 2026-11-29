@@ -34,7 +34,10 @@ class CommandRunnerTest {
                             break;
                         case "sleep": Thread.sleep(30000); break;
                         case "arguments":
-                            for (int i=1; i<args.length; i++) System.out.println("[" + args[i] + "]");
+                            for (int i=1; i<args.length; i++) {
+                                System.out.write(("[" + args[i] + "]\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                                System.out.println(java.util.Arrays.toString(args[i].codePoints().toArray()));
+                            }
                             break;
                         case "environment": System.out.print(System.getenv("HOOKSTUDIO_TEST_ENV")); break;
                     }
