@@ -153,12 +153,18 @@ val nativeArchive = when (desktopOs) {
         destinationDirectory.set(releaseDirectory)
         archiveFileName.set("$releaseName.zip")
     }
-    else -> tasks.register<Tar>("nativeArchive") {
+    else -> tasks.register<Exec>("nativeArchive") {
         dependsOn("packageDesktop")
-        from(desktopImage) { into("HookStudio") }
-        compression = Compression.GZIP
-        destinationDirectory.set(releaseDirectory)
-        archiveFileName.set("$releaseName.tar.gz")
+        inputs.dir(desktopImage)
+        val archive = releaseDirectory.map { it.file("$releaseName.tar.gz") }
+        outputs.file(archive)
+        doFirst {
+            releaseDirectory.get().asFile.mkdirs()
+            delete(archive)
+            // Native tar preserves runtime symlinks and all executable mode bits.
+            commandLine("tar", "-czf", archive.get().asFile.absolutePath,
+                "-C", desktopDirectory.get().asFile.absolutePath, "HookStudio")
+        }
     }
 }
 

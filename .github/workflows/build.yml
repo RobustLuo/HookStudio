@@ -32,13 +32,13 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-      - uses: actions/setup-python@v5
+      - uses: gradle/actions/setup-gradle@v6.4.1
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.x'
       - name: Install Linux display and CJK fonts
@@ -54,7 +54,7 @@ jobs:
         run: python scripts/verify-package.py
       - name: Upload test reports and UI snapshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: checks-${{ matrix.platform }}
           path: |
@@ -63,7 +63,7 @@ jobs:
             build/package-check/*.json
             build/package-check/*.png
       - name: Upload verified release archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: release-${{ matrix.platform }}
           if-no-files-found: error
@@ -77,11 +77,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - name: Validate tag matches application version
         shell: bash
         run: test "$GITHUB_REF_NAME" = "v$(tr -d '[:space:]' < VERSION)"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8.0.2
         with:
           pattern: release-*
           merge-multiple: true
