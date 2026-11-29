@@ -27,6 +27,8 @@ internal fun runDesktopSmokeTest(report: Path) {
         val runtimeCheck = Shell.execute(CommandRequest(listOf(java.toString(), "-version")))
         verify(runtimeCheck.exitCode == 0, "Bundled Java cannot start external tools: ${runtimeCheck.output}")
         verify(jadxJavaEnvironment(emptyMap())["JAVA_HOME"] == javaHome.toString(), "JADX does not inherit bundled Java")
+        verify(jadxJavaEnvironment(mapOf("JAVA_HOME" to "/unavailable-external-java"))["JAVA_HOME"] == javaHome.toString(),
+            "Packaged app did not select its tested bundled runtime")
         val unicodeArgument = "中文路径 & literal %PATH% !"
         val argumentCheck = Shell.execute(CommandRequest(listOf(java.toString(), "-cp", System.getProperty("java.class.path"),
             "dev.hookstudio.MainKt", "--argument-probe", unicodeArgument)))

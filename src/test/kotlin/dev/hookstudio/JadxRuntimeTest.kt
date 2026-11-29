@@ -33,7 +33,8 @@ class JadxRuntimeTest {
         assertEquals(home.toString(), defaults["JAVA_HOME"])
         assertEquals("-Dfile.encoding=UTF-8", defaults["JDK_JAVA_OPTIONS"])
         val user = mapOf("JAVA_HOME" to "/custom/jdk", "JDK_JAVA_OPTIONS" to "-Dfile.encoding=GBK")
-        assertEquals(emptyMap(), jadxJavaEnvironment(user, home))
+        assertEquals(emptyMap(), jadxJavaEnvironment(user, home, bundled = false))
+        assertEquals(mapOf("JAVA_HOME" to home.toString()), jadxJavaEnvironment(user, home, bundled = true))
         assertEquals("-Dtest=true -Dfile.encoding=UTF-8", jadxJavaEnvironment(mapOf("JDK_JAVA_OPTIONS" to "-Dtest=true"), home)["JDK_JAVA_OPTIONS"])
         assertNull(jadxJavaEnvironment(emptyMap(), home.resolve("missing-runtime"))["JAVA_HOME"])
     }

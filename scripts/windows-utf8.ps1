@@ -15,7 +15,12 @@ if ($java.Count -ne 1) { throw "Expected one bundled java.exe, found $($java.Cou
 $targets = @((Join-Path $Image 'HookStudio.exe'), $java[0].FullName)
 foreach ($target in $targets) {
     $manifest = Join-Path ([IO.Path]::GetTempPath()) (('hookstudio-' + [guid]::NewGuid()) + '.manifest')
+    $patched = "$target.utf8-$([guid]::NewGuid()).exe"
     try {
+        # jpackage may mark launchers read-only. Work on an independent copy so
+        # neither a shared source binary nor a failed resource update is mutated.
+        [IO.File]::Copy($target, $patched)
+        (Get-Item -LiteralPath $patched).IsReadOnly = $false
         & $mt -nologo "-inputresource:$target;#1" "-out:$manifest"
         if ($LASTEXITCODE -ne 0) { throw "Cannot extract manifest: $target" }
         [xml]$xml = [IO.File]::ReadAllText($manifest)
@@ -47,8 +52,10 @@ foreach ($target in $targets) {
         $settingsWriter.Indent = $true
         $writer = [Xml.XmlWriter]::Create($manifest, $settingsWriter)
         try { $xml.Save($writer) } finally { $writer.Dispose() }
-        & $mt -nologo -manifest $manifest "-outputresource:$target;#1"
+        & $mt -nologo -manifest $manifest "-outputresource:$patched;#1"
         if ($LASTEXITCODE -ne 0) { throw "Cannot update manifest: $target" }
+        (Get-Item -LiteralPath $target).IsReadOnly = $false
+        Move-Item -LiteralPath $patched -Destination $target -Force
         Write-Host "Enabled UTF-8 process code page: $target"
-    } finally { Remove-Item -LiteralPath $manifest -Force -ErrorAction SilentlyContinue }
+    } finally { Remove-Item -LiteralPath $manifest, $patched -Force -ErrorAction SilentlyContinue }
 }

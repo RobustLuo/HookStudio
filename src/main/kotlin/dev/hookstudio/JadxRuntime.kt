@@ -21,14 +21,15 @@ internal fun jadxEnvironment(
 internal fun exportDecompilationMode(apkBytes: Long): String =
     if (apkBytes >= 128L * 1024 * 1024) "fallback" else "simple"
 
-/** Make external JADX use the bundled runtime when the user has not selected a Java installation. */
+/** Packaged applications use their tested runtime; source launches keep the developer Java choice. */
 internal fun jadxJavaEnvironment(
     environment: Map<String, String> = System.getenv(),
-    javaHome: java.nio.file.Path = java.nio.file.Path.of(System.getProperty("java.home"))
+    javaHome: java.nio.file.Path = java.nio.file.Path.of(System.getProperty("java.home")),
+    bundled: Boolean = System.getProperty("jpackage.app-version") != null
 ): Map<String, String> {
     val result = mutableMapOf<String, String>()
     val javaExecutable = javaHome.resolve("bin").resolve(if (isWindows()) "java.exe" else "java")
-    if (environment["JAVA_HOME"].isNullOrBlank() && java.nio.file.Files.isRegularFile(javaExecutable)) {
+    if ((bundled || environment["JAVA_HOME"].isNullOrBlank()) && java.nio.file.Files.isRegularFile(javaExecutable)) {
         result["JAVA_HOME"] = javaHome.toString()
     }
     val allOptions = listOf("JAVA_OPTS", "JADX_OPTS", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS")

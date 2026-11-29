@@ -60,7 +60,7 @@ CI 实际验证 macOS 15（Apple 芯片 / Intel）、Windows Server 2025 x64 和
 - 手机开启 USB 调试并允许当前电脑调试。Windows 设备可能还需要厂商 USB 驱动；Linux 可能需要设置设备的 udev 权限。
 - 多设备连接时，用 `ANDROID_SERIAL` 指定目标。
 
-软件不会自动修改手机系统或安装 Hook 模块。JADX 默认使用软件附带的 Java；如果自行设置了 `JAVA_HOME`，会保留该设置。
+软件不会自动修改手机系统或安装 Hook 模块。发布包调用 JADX 时优先使用软件附带、已经验证的 Java，避免系统 Java 的中文代码页或版本差异；源码运行时会保留开发者设置的 `JAVA_HOME`。
 
 ## 从源码构建
 
